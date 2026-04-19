@@ -2,22 +2,173 @@
 @tailwind components;
 @tailwind utilities;
 
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Kalam:wght@300;400;700&family=Nunito:wght@400;500;600;700;800&display=swap');
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --ink: #1f1f1f;
+  --ink-soft: #4a4a4a;
+  --ink-faint: #8a8a8a;
+  --ink-ghost: #c4c4c4;
+  --paper: #fdfcf7;
+  --paper-warm: #f7f3e8;
+  --paper-line: #ebe7d9;
+  --rule: #d7d2c1;
+  --rule-soft: #e8e3d4;
+  --green: #3d9f6b;
+  --green-deep: #2a6e4a;
+  --green-soft: #d7ecd9;
+  --green-paper: #ecf5ee;
+  --amber: #c8862b;
+  --red-soft: #c06060;
+  --f-hand: 'Kalam', cursive;
+  --f-display: 'Caveat', cursive;
+  --f-ui: 'Nunito', system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+* { box-sizing: border-box; }
 
 body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #eeeae0;
+  color: var(--ink);
+  font-family: var(--f-ui);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Sketchy card style */
+.sk-box {
+  border: 1.5px solid var(--ink);
+  border-radius: 10px;
+  background: var(--paper);
+}
+.sk-box-soft {
+  border: 1.5px solid var(--rule);
+  border-radius: 10px;
+  background: var(--paper);
+}
+.sk-box-green {
+  border: 1.5px solid var(--green);
+  border-radius: 10px;
+  background: var(--green-paper);
+}
+.sk-box-dashed {
+  border: 1.5px dashed var(--ink-soft);
+  border-radius: 10px;
+  background: transparent;
+}
+
+/* Status chips */
+.sk-chip {
+  display: inline-block;
+  padding: 3px 9px;
+  font-family: var(--f-hand);
+  font-size: 13px;
+  border: 1.2px solid var(--ink-soft);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink-soft);
+}
+.sk-chip-green { background: var(--green-soft); border-color: var(--green); color: var(--green-deep); }
+.sk-chip-amber { background: #f7ecd5; border-color: var(--amber); color: var(--amber); }
+.sk-chip-red { background: #f5dede; border-color: var(--red-soft); color: var(--red-soft); }
+
+/* Primary button */
+.sk-btn-primary {
+  background: var(--green);
+  color: #fff;
+  border: 2px solid var(--green-deep);
+  border-radius: 14px;
+  font-family: var(--f-hand);
+  font-size: 18px;
+  font-weight: 700;
+  padding: 14px 18px;
+  box-shadow: 3px 3px 0 var(--green-deep);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.sk-btn-primary:active {
+  box-shadow: 1px 1px 0 var(--green-deep);
+  transform: translate(2px, 2px);
+}
+
+.sk-btn-ghost {
+  background: var(--paper);
+  border: 2px dashed var(--ink-soft);
+  border-radius: 14px;
+  font-family: var(--f-hand);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  padding: 14px 18px;
+  cursor: pointer;
+}
+
+/* Hand-drawn input */
+.sk-input {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1.5px solid var(--rule);
+  border-radius: 10px;
+  background: var(--paper);
+  font-family: var(--f-ui);
+  font-size: 14px;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.15s;
+}
+.sk-input:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px var(--green-soft);
+}
+.sk-input::placeholder {
+  color: var(--ink-ghost);
+  font-family: var(--f-hand);
+}
+
+.sk-label {
+  font-family: var(--f-hand);
+  font-size: 14px;
+  color: var(--ink-soft);
+  font-weight: 700;
+  margin-bottom: 4px;
+  display: block;
+}
+
+/* Tab bar */
+.sk-tabbar {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 10px 14px 22px;
+  border-top: 1.5px solid var(--rule);
+  background: var(--paper);
+}
+
+/* Progress bar for warranty */
+.warranty-progress {
+  height: 6px;
+  background: var(--paper-warm);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.warranty-progress-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.3s ease;
+}
+
+/* Handwritten headings */
+.font-display {
+  font-family: var(--f-display);
+}
+.font-hand {
+  font-family: var(--f-hand);
+}
+.font-ui {
+  font-family: var(--f-ui);
 }
 
 @layer utilities {

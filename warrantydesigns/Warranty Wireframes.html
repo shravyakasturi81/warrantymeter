@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Warranty — Wireframes</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    @keyframes blink { 0%,49%{opacity:1} 50%,100%{opacity:0} }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+  <script type="text/babel" src="icons.jsx"></script>
+  <script type="text/babel" src="shell.jsx"></script>
+  <script type="text/babel" src="flow-onboarding.jsx"></script>
+  <script type="text/babel" src="flow-landing.jsx"></script>
+  <script type="text/babel" src="flow-brands.jsx"></script>
+  <script type="text/babel" src="flow-scan.jsx"></script>
+  <script type="text/babel" src="flow-review.jsx"></script>
+  <script type="text/babel" src="flow-dashboard.jsx"></script>
+  <script type="text/babel" src="flow-detail.jsx"></script>
+
+  <script type="text/babel" data-presets="react">
+    const { useState, useEffect } = React;
+
+    const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+      "accent": "green",
+      "density": "compact",
+      "mono": false
+    }/*EDITMODE-END*/;
+
+    const FLOWS = [
+      { key: 'onboarding', num: '01', title: 'Onboarding',            kicker: 'First-time user',  desc: "Three takes on the first-run experience — from a simple two-button welcome to a guided 3-step tour to a permissions-first CTA that hurls you straight into the scanner.", comp: () => window.Onboarding, labels: ['Welcome hero', '3-step tour', 'Scan-first'] , notes: ['Minimal. Single value prop, clear primary action.', 'Expectation-setter. Sets the mental model upfront.', 'Aggressive. Asks for camera & pushes to scan immediately.'] },
+      { key: 'landing',    num: '02', title: 'Appliance categories',  kicker: 'Home screen',      desc: 'The landing view once you\'re in. Shows what you own, how many warranties per category, and a fast path to add more.', comp: () => window.Landing,    labels: ['Clean 2-up grid', 'Bento w/ hero', 'List with counts'], notes: ['Familiar. Easy to scan. Good for many categories.', 'Expressive. Featured category + visual rhythm.', 'Info-dense. Best when content is the focus.'] },
+      { key: 'brands',     num: '03', title: 'Brand picker',          kicker: 'After category',   desc: 'User has picked a category → now picks the brand. Search-forward is the spec; three approaches to balance browsing vs typing.', comp: () => window.Brands,     labels: ['Logo grid', 'Search + recent', 'Live suggestions'], notes: ['Visual first. Good when user doesn\'t know what to call it.', 'Habit-forming. Surfaces what they\'ve used.', 'Typing-forward. Mirrors iOS/Android search patterns.'] },
+      { key: 'scan',       num: '04', title: 'Scan warranty card',    kicker: 'Camera capture',   desc: 'The magical moment. Three takes: edge detection overlay, guided two-shot flow (card + bill), and post-capture live extraction.', comp: () => window.Scan,       labels: ['Live viewfinder', 'Guided 2-step', 'Extract live'], notes: ['Classic document scanner feel.', 'Educates the user — gets the bill too.', 'Shows the AI working in real-time.'] },
+      { key: 'review',     num: '05', title: 'Confirm extracted data',kicker: 'After scan',       desc: "What the OCR found. User confirms or edits. Low-confidence fields are flagged; computed fields (expiry) are called out.", comp: () => window.Review, labels: ['Field list', 'Inline edit', 'Hero the 3 key fields'], notes: ['Comprehensive. Every field visible.', 'Compact. Photo at top, quick edits below.', 'Prioritised. Date, duration, expiry get the spotlight.'] },
+      { key: 'dashboard',  num: '06', title: 'All warranties',        kicker: 'The library',      desc: 'Everything saved, in one place. Three mental models: status-grouped list, expiry timeline with progress bars, and chronological by expiry quarter.', comp: () => window.Dashboard,  labels: ['Grouped by status', 'Progress bars', 'Timeline'], notes: ['Immediate — "what needs my attention"', 'Glanceable — progress at-a-glance.', 'Calendar-like — what\'s coming up when.'] },
+      { key: 'detail',     num: '07', title: 'Warranty detail',       kicker: 'Single item',      desc: "Opened from the dashboard. Shows the physical card, all the data, and primary actions — call support, share to a family member, edit.", comp: () => window.Detail,     labels: ['Info-first', 'Photo hero', 'Receipt style'], notes: ['Utility-first, data at top.', 'Photo-first, honors the physical object.', 'Distinctive, memorable paper metaphor.'] },
+    ];
+
+    function App() {
+      const [active, setActive] = useState(() => localStorage.getItem('wf-active') || 'landing');
+      const [tweaks, setTweaks] = useState(() => {
+        try { return { ...TWEAK_DEFAULTS, ...JSON.parse(localStorage.getItem('wf-tweaks') || '{}') }; }
+        catch { return TWEAK_DEFAULTS; }
+      });
+      const [tweaksOn, setTweaksOn] = useState(false);
+
+      // Persist active tab
+      useEffect(() => { localStorage.setItem('wf-active', active); }, [active]);
+      useEffect(() => { localStorage.setItem('wf-tweaks', JSON.stringify(tweaks)); }, [tweaks]);
+
+      // Apply tweak classes to body
+      useEffect(() => {
+        document.body.className = '';
+        document.body.dataset.accent = tweaks.accent;
+        if (tweaks.mono) document.body.classList.add('mono');
+        if (tweaks.density === 'compact') document.body.classList.add('compact');
+        if (tweaks.density === 'spacious') document.body.classList.add('spacious');
+      }, [tweaks]);
+
+      // Tweaks host-protocol
+      useEffect(() => {
+        const handler = (e) => {
+          if (e.data?.type === '__activate_edit_mode') setTweaksOn(true);
+          if (e.data?.type === '__deactivate_edit_mode') setTweaksOn(false);
+        };
+        window.addEventListener('message', handler);
+        window.parent.postMessage({ type: '__edit_mode_available' }, '*');
+        return () => window.removeEventListener('message', handler);
+      }, []);
+
+      const setTweak = (k, v) => {
+        const next = { ...tweaks, [k]: v };
+        setTweaks(next);
+        window.parent.postMessage({ type: '__edit_mode_set_keys', edits: { [k]: v } }, '*');
+      };
+
+      const flow = FLOWS.find(f => f.key === active);
+      const Comps = flow.comp();
+
+      return (
+        <div className="page">
+          <header className="masthead">
+            <div>
+              <h1>
+                <span style={{ display: 'block', fontSize: 28, color: 'var(--ink-soft)', fontFamily: 'var(--f-note)', letterSpacing: 0, lineHeight: 1.1, fontWeight: 400 }}>
+                  wireframes for
+                </span>
+                <span className="accent">warranty</span> — a scrappy home
+              </h1>
+              <div className="sub" style={{ marginTop: 10 }}>
+                Low-fi sketches exploring how someone stores a warranty card on their phone.
+                Tap tabs to walk the flow; flip on Tweaks (toolbar) to change accent colour, density, or go mono.
+              </div>
+            </div>
+            <div className="meta">
+              <div>7 flows · 3 variations each</div>
+              <div><b>iOS & Android agnostic</b></div>
+              <div>low-fi · hint of green</div>
+            </div>
+          </header>
+
+          <nav className="tabs">
+            {FLOWS.map(f => (
+              <button
+                key={f.key}
+                className={`tab ${f.key === active ? 'active' : ''}`}
+                onClick={() => setActive(f.key)}
+              >
+                <span className="num">{f.num}</span>{f.title}
+              </button>
+            ))}
+          </nav>
+
+          <section>
+            <div className="flow-head">
+              <div>
+                <div className="kicker">· {flow.kicker} ·</div>
+                <h2>{flow.title}</h2>
+              </div>
+              <div className="desc">{flow.desc}</div>
+            </div>
+
+            <div className="rail">
+              {['V1', 'V2', 'V3'].map((v, i) => {
+                const V = Comps[v];
+                return (
+                  <div key={v} className="variation">
+                    <div className="v-label">
+                      <span className="tag">V{i+1}</span>
+                      {flow.labels[i]}
+                    </div>
+                    <V />
+                    <div className="v-note">{flow.notes[i]}</div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          <div className="scratchpad">
+            <h4>junior-designer notes to self</h4>
+            <p>
+              Went low-fi on purpose — these are thinking sketches, not mocks. Wireframes lean on hand-drawn
+              <b> Kalam</b> and <b>Caveat</b> so nothing reads as "done". Hint of green flags moments of warranty protection.
+              All seven flows share a single tab-bar footer so the app feels one app, not seven screens.
+            </p>
+            <div className="row">
+              <div><b>Accent:</b> green = "active, protected"</div>
+              <div><b>Amber:</b> expiring soon</div>
+              <div><b>Dashed:</b> empty / add-new</div>
+              <div><b>Pencil icon:</b> editable</div>
+            </div>
+            <p style={{ marginTop: 10 }}>
+              <b>Open questions for next round —</b> (1) do we want to stitch a couple of these into a clickable end-to-end? <br/>
+              (2) For brand picker V3, should we let users pick brands from any category (fridge-Samsung exists → suggest Samsung again for AC)? <br/>
+              (3) The receipt-style detail (V3) is distinctive but maybe too cutesy at scale — pull into a "share card" view instead?
+            </p>
+          </div>
+
+          {/* Tweaks */}
+          <div className={`tweaks ${tweaksOn ? 'on' : ''}`}>
+            <h3>Tweaks</h3>
+            <div className="tweaks-sub">
+              Change aesthetic — these apply across every screen.
+            </div>
+
+            <div className="tweak-row">
+              <label>Accent</label>
+              <div className="swatch-row">
+                {[
+                  ['green', '#3d9f6b'],
+                  ['blue', '#3d7bd1'],
+                  ['amber', '#d08a2b'],
+                  ['purple', '#8458c7'],
+                ].map(([k, c]) => (
+                  <div key={k}
+                    className={`swatch ${tweaks.accent === k ? 'on' : ''}`}
+                    style={{ background: c }}
+                    onClick={() => setTweak('accent', k)}
+                  />
+                ))}
+              </div>
+            </div>
+
+            <div className="tweak-row">
+              <label>Density</label>
+              <div className="opts">
+                {['compact', 'comfy', 'spacious'].map(d => (
+                  <button key={d}
+                    className={`opt ${tweaks.density === d ? 'on' : ''}`}
+                    onClick={() => setTweak('density', d)}
+                  >{d}</button>
+                ))}
+              </div>
+            </div>
+
+            <div className="tweak-row">
+              <label>Pure black & white</label>
+              <div className="opts">
+                {[[false, 'off'], [true, 'on']].map(([k, l]) => (
+                  <button key={l}
+                    className={`opt ${tweaks.mono === k ? 'on' : ''}`}
+                    onClick={() => setTweak('mono', k)}
+                  >{l}</button>
+                ))}
+              </div>
+            </div>
+
+            <div style={{ fontFamily: 'var(--f-note)', fontSize: 11, color: 'var(--ink-faint)', marginTop: 10, lineHeight: 1.4 }}>
+              toggle Tweaks from the toolbar to show/hide this panel.
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
